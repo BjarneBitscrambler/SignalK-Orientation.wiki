@@ -50,3 +50,18 @@ The debounce transform sends its output to a *lambda consumer* function, which i
 In the example I chose to wire up a **physical button that grounds a GPIO** pin when pushed, so the GPIO has its pull-up resistor enabled.  One can use a switch tied to logic high instead, with a pull-down on the GPIO - just adjust the code that sets up the digital input. 
 
 Bear in mind for good noise immunity and CPU protection of a device to be used in the field, I **recommend putting a few passive components on the switch circuit**.  This is particularly a good idea if the wire length between the CPU and the switch is longer than, say, 10 cm or there's a chance of zapping the switch with static electricity.  There's quite a few configurations commonly used for input protection - for example a series resistor between the switch and the GPIO pin of about 1000 Ohms (the pull-up/pull-down resistance for ESP32 pins is 45 kOhm, so 1 kOhm will overcome that nicely), and then an ESD protection diode rated between 3V3 and 5V0 between the GPIO pin and board ground. An alternative is to use a small-value capacitor instead of the ESD diode - a 100 nF cap should be fine, as the RC time constant together with the 1 kOhm resistor will be plenty short.
+
+## Relationship of the Axes and Terminology
+
+**X,Y,Z are orthogonal, in a Right-handed coordinate system**. On the *Adafruit FXOS8700/FXAS21002* sensor PCB, the axes are printed on the top-side silkscreen.
+
+If the sensor is mounted with the X-axis pointing to the bow of the boat and the Y-axis pointing to Port, then Z points up and the following applies: 
+- **Heading** is rotation about the Z-axis. It increases with rotation to starboard. 
+- **Pitch** is rotation about the Y-axis. Positive is when the bow points up. 
+- **Roll** is rotation about the X-axis. Positive is rolling to starboard. 
+- **Turn-rate** is rotation about the Z-axis. Positive is increasing bearing. 
+- **Roll-rate** is rotation about the X-axis. Positive is rolling to starboard. 
+- **Pitch-rate** is rotation about the Y-axis. Positive is bow rising. 
+- **Acceleration** is measured in the direction of the corresponding axis.
+
+If the sensor is mounted differently, or you prefer an alternate nomenclature, the `Get___()` methods in `sensor_fusion_class.cpp` can be adjusted.
