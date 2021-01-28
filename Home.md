@@ -25,7 +25,7 @@ The parameters (and the `OrientationValType` providing them) are:
 - **B Field Magnitude Trial** `kMagFieldMagnitudeTrial` is the geomagnetic field magnitude based on current readings
 - **Magnetic Noise Covariance** `kMagNoiseCovariance` is the deviation of the current reading from the calibrated geomagnetic sphere. A lower number indicates more confidence in the current readings. If the noise value rises above about 0.0005, it suggests that the magnetic environment is no longer similar to what it was at the time of the most recent calibration.
  
-To ensure a good calibration before saving, keep adding data points via manipulation of the sensor until the **Fit-Trial value drops below 3.5** and the **Solver value is 10**.
+To ensure a good calibration before saving, keep adding data points via manipulation of the sensor until the **Fit-Error value drops below 3.5** and the **Solver value is 10**.
 
 ## Saving Magnetic Calibration
 Once a good calibration is generated, you may want to save it so it will be automatically loaded each time the microcontroller resets or powers on. Two options are available for causing a save:
