@@ -6,12 +6,12 @@ Below are details specific to using the Orientation library with [Signal K](http
 ## Magnetic Calibration
 see also the Orientation Sensor-Fusion Library's [Calibration wiki](https://github.com/BjarneBitscrambler/OrientationSensorFusion-ESP/wiki/Calibration)
 
-Magnetic Calibration is needed before the sensor's heading is correct. After calibration, one can expect the magnetic heading to be within 2 degrees or better of the actual direction that the X-axis of the sensor is pointing.
+Magnetic Calibration is needed before the sensor's heading is correct. After calibration, one can **expect the magnetic heading to be within 2 degrees or better** of the actual direction that the X-axis of the sensor is pointing.
 
-When initially programmed, the sensor has a blank internal calibration table. A background magnetic calibration routing runs during regular operation, calculating the best hard- and soft-iron corrections to apply based on recent data samples. Therefore, after initial power-on, move the sensor through a series of rolls, pitches and yaws. After enough readings have been collected (takes 30 - 60 seconds when rotating the sensor by hand) then the sensor should be calibrated. A Magnetic Calibration can be saved in non-volatile memory so it will be loaded at the next power-up. To save a calibration, use the value_settings->Save_Mag_Cal entry in the sensor web interface. A calibration will be valid until the sensor's magnetic environment changes.
+When initially programmed, the sensor has a blank internal calibration table. A background magnetic calibration routing runs during regular operation, calculating the best **hard- and soft-iron corrections** to apply based on recent data samples. Therefore, after initial power-on, move the sensor through a series of rolls, pitches and yaws to cover a wide range of orientations. This will be best done in the same location that the sensor will be used, just prior to permanently mounting it. After enough readings have been collected (takes 30 - 60 seconds when rotating the sensor by hand) then the sensor should be calibrated. The *Fit Error* and *Magnetic Solver* parameters (see below) are useful in deciding if the calibration has been successful. A Magnetic Calibration can be saved in non-volatile memory so it will be loaded at the next power-up. To save a calibration, use the `value_settings->Save_Mag_Cal` entry in the sensor web interface. A calibration will be valid until the sensor's magnetic environment changes.
 
 The orientation library provides several output parameters that are useful both when you are performing calibration, and also while
-using the orientation output. To make these parameters available, you need to define the Signal K paths they will be output to and
+using the orientation output. To make these parameters available, you need to define the Signal K paths they will output to and
 then create instances of the value producers.  Here's a screenshot showing several of these additional parameters during calibration:
 
 ![Signal K Instrument Panel](https://user-images.githubusercontent.com/68290965/105610703-dd407080-5d65-11eb-8d0f-07a8e2ef6d7f.png "Instruments showing calibration parameters")
@@ -19,7 +19,7 @@ then create instances of the value producers.  Here's a screenshot showing sever
 The parameters (and the `OrientationValType` providing them) are:
 - **Fit** `kMagCalFitInUse` reports the *fit error* of the currently in-use calibration. Lower numbers are better: it starts at 100% when uncalibrated, and you should aim for a value less than 3.5%. Note that Signal K displays this value as a ratio (i.e. a number between [0..1]); multiply by 100 to express it in percent.
 -  **Fit Trial** `kMagCalFitTrial` reports *fit error* of the next prospective calibration (the fusion algorithm is always exploring whether a better calibration can be developed using the latest readings). It has the same units as Fit, and if a better fit is found that prospective calibration will replace the current calibration. It will only be saved to non-volatile memory if you explicitly do so in the sensor web interface.
-- **Solver** `kMagCalAlgorithmSolver` indicates the complexity of the calibration fitting algorithm, and increases as the number of readings used increases. Solver has possible values of 0 (uncalibrated), 4, 7, and 10 (most sophisticated algorithm).
+- **Solver** `kMagCalAlgorithmSolver` (called *Order* in the above screenshot) indicates the complexity of the calibration fitting algorithm, and increases as the number of readings used increases. Solver has possible values of 0 (uncalibrated), 4, 7, and 10 (most sophisticated algorithm).
 - **Magnetic Inclination** `kMagInclination` is the geomagnetic dip angle in radians below horizontal based on current readings
 - **B Field Magnitude** `kMagFieldMagnitude` is the geomagnetic field magnitude of the current calibration. It is provided in uT (average Earth magnetic field is about 50 uT) since sending it in T (Teslas) results in a value so small that the current Instrument panel options display it as 0.00
 - **B Field Magnitude Trial** `kMagFieldMagnitudeTrial` is the geomagnetic field magnitude based on current readings
@@ -28,7 +28,7 @@ The parameters (and the `OrientationValType` providing them) are:
 To ensure a good calibration before saving, keep adding data points via manipulation of the sensor until the **Fit-Error value drops below 3.5** and the **Solver value is 10**.
 
 ## Saving Magnetic Calibration
-Once a good calibration is generated, you may want to save it so it will be automatically loaded each time the microcontroller resets or powers on. Two options are available for causing a save:
+Once a good calibration is generated, you may want to save it so it will be automatically loaded each time the microcontroller resets or powers on. Two options are available for permanently saving the magnetic calibration:
 
 ### Via the Sensor's Web Interface
 Access the sensor via WiFi and expand (click on) the entries: **Configure device** -> **sensors** -> **Attitude** or **Heading** -> **Value_settings**. A "*Save Magnetic Cal*" field should appear:
@@ -40,19 +40,19 @@ Enter the numeral **1** in the field, and click on `Save`.
 If you wish to erase any stored calibration, enter the number **-1** instead, and click `Save`.
 
 ### Via a Physical Button
-If a momentary switch is connected to a GPIO pin of the microcontroller, and the software is set up to monitor the switch, then pressing the switch will cause the magnetic calibration to be saved. See the example `main.cpp` while referring to the following explanation.
+If a momentary switch is connected to a GPIO pin of the microcontroller, and the software is set up to monitor the switch, then **pressing the switch will save the magnetic calibration**. See the example `main.cpp` while referring to the following explanation.
 
-A digital input pin is read periodically and if its state changes, the next consumer (debounce transform) is notified. The example sets the switch read interval and debounce period fairly long, as we don't need quick response for this function and this way an accidental quick push on the switch won't cause one to lose an existing calibration. With the example settings, the **switch needs to be held just under 500ms** before it takes action. 
+A digital input pin is read periodically and, if its state changes, the next consumer (*debounce transform*) is notified. The example sets the switch read interval and debounce period fairly long, as we don't need quick response for this function and this way an accidental quick push on the switch won't cause one to lose an existing calibration. With the example settings, the **switch needs to be held just under 500ms** before it takes action. 
 
-The debounce transform sends its output to a *lambda consumer* function, which is defined as a call to the orientation library's `SaveMagneticCalibration()` method. That saves the current magnetic calibration to EEPROM. There's also a `debugI()` print to the serial stream (unless DEBUG_DISABLED is defined) that indicates the save function has been called. It's a bit hard to pick out from all the other serial traffic, unless one turns the reporting rate for all the other sensors way down...
+The *debounce transform* sends its output to a *lambda consumer* function, which is defined as a call to the orientation library's `SaveMagneticCalibration()` method. That saves the current magnetic calibration to EEPROM. There's also a `debugI()` print to the serial stream (unless DEBUG_DISABLED is defined) which indicates the save function has been called. It's a bit hard to pick out from all the other serial traffic, unless one turns the reporting rate for the other sensors way down...
 
-In the example I chose to wire up a **physical button that grounds a GPIO** pin when pushed, so the GPIO has its pull-up resistor enabled.  One can use a switch tied to logic high instead, with a pull-down on the GPIO - just adjust the code that sets up the digital input. 
+The example code is appropriate for a **physical button that grounds a GPIO** pin when pushed, so the GPIO has its pull-up resistor enabled.  One can use a switch tied to logic high instead, with a pull-down on the GPIO - just adjust the code that configures the digital input. 
 
 Bear in mind for good noise immunity and CPU protection of a device to be used in the field, I **recommend putting a few passive components on the switch circuit**.  This is particularly a good idea if the wire length between the CPU and the switch is longer than, say, 10 cm or there's a chance of zapping the switch with static electricity.  There's quite a few configurations commonly used for input protection - for example a series resistor between the switch and the GPIO pin of about 1000 Ohms (the pull-up/pull-down resistance for ESP32 pins is 45 kOhm, so 1 kOhm will overcome that nicely), and then an ESD protection diode rated between 3V3 and 5V0 between the GPIO pin and board ground. An alternative is to use a small-value capacitor instead of the ESD diode - a 100 nF cap should be fine, as the RC time constant together with the 1 kOhm resistor will be plenty short.
 
 ## Relationship of the Axes and Terminology
 
-**X,Y,Z are orthogonal, in a Right-handed coordinate system**. On the *Adafruit FXOS8700/FXAS21002* sensor PCB, the axes are printed on the top-side silkscreen.
+**X,Y,Z axes are orthogonal, in a Right-handed coordinate system**. On the *Adafruit FXOS8700/FXAS21002* sensor PCB, the axes are printed on the top-side silkscreen.
 
 If the sensor is mounted with the X-axis pointing to the bow of the boat and the Y-axis pointing to Port, then Z points up and the following applies: 
 - **Heading** is rotation about the Z-axis. It increases with rotation to starboard. 
