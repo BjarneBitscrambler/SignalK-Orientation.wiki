@@ -64,3 +64,20 @@ If the sensor is mounted with the X-axis pointing to the bow of the boat and the
 - **Acceleration** is measured in the direction of the corresponding axis.
 
 If the sensor is mounted differently, or you prefer an alternate nomenclature, the `Get___()` methods in `sensor_fusion_class.cpp` can be adjusted.
+
+## Output to NMEA2000
+Here are some unformatted notes for getting the orientation data output on a NMEA2000 (N2K) network.
+### Signal K Server
+#### Install Plugin signalk-to-nmea2000
+- use menu `Appstore -> Available` and `Appstore -> Installed` to locate and install the plugin. A reboot is needed after installation.
+- use menu `Server -> Plugin Config` to configure the *Signal K to NMEA 2000* plugin. Click on **Enabled**.  Scroll down the list of PGNs to locate the ones you want (e.g. Attitude 127257 and Heading 127250) and click their **Enabled** checkboxes. Add any optional resend or sources details. Click `Submit`. 
+#### Configure Output
+- Use menu item `Server -> Data Connections` and add the **N2Knetwork** connection. 
+- Click on the **Enabled** switch. Choose a *NMEA 2000 Source*: I use the `Canbus (canboatjs)` drop-down menu entry. 
+- Specify the *Interface*: I used `can0`. 
+- Add any optional filters you want. 
+- Click on `Apply`.
+
+`Restart` the Signal K server (it doesn't say to do so, but I found the output didn't commence until the server was restarted.
+
+A 'scope now shows a NMEA2000 packet emitted every 200 ms from the rPi.  This is half the rate that the packets are sent by the ESP. Am investigating...
