@@ -78,6 +78,11 @@ Here are some unformatted notes for getting the orientation data output on a NME
 - Add any optional filters you want. 
 - Click on `Apply`.
 
-`Restart` the Signal K server (it doesn't say to do so, but I found the output didn't commence until the server was restarted.
+Restart` the Signal K server (it doesn't say to do so, but I found changes made in *Data Connections* don't take effect until the server is restarted.
 
-A 'scope now shows a NMEA2000 packet emitted every 200 ms from the rPi.  This is half the rate that the packets are sent by the ESP. Am investigating...
+You should now have a NMEA2000 packet emitted each time the Signal K server receives updated data for the PGN(s) you enabled. If, for example, the ESP sensor is reporting Magnetic Heading every 100 ms then you should see NMEA 2000 packets with PGN 127250 at 10 Hz.
+
+## Performance Testing
+Since heading information is time-sensitive (e.g. if it is being used to overlay a radar plot on a chart), it is important the the Signal K server receive frequent updates and and process them quickly. Many eCompasses operate at an update rate of 10 Hz or faster. With that in mind, I tested the performance of the Orientation sensor for max update rate and latency before readings appear on the NMEA 2000 bus.
+
+Details are in the wiki page [[SignalK-Orientation Performance Testing]]
