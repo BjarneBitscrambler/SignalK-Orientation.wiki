@@ -34,8 +34,7 @@ An upper bound to the latency would then be the *d1_mini* reporting interval (25
 ## Packet Update Rate
 The NMEA 2000 packets were consistently output at the rate sent by the *d1_mini*, i.e. 40 Hz. A small jitter of up to about 5 ms was observed, and attributed to other tasks that the *rPi* was performing. CPU load, using the `top` command was between 32% and 36% during the test. 
 
-The scope was set to capture any intervals between packets longer than 40 ms (recall that the expected interval was 25 ms), and over a duration of 200 minutes there were no such triggers. This indicates that no updates were missed and the entire hardware chain was able to sustain an update rate of 40 Hz.  
-
+The scope was set to capture any intervals between packets longer than 80 ms (recall that the expected interval was 25 ms), and over a duration of xxx minutes there were no such triggers. More results TBD...
 
 
 
