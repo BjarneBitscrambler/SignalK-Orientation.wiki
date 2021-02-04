@@ -10,7 +10,12 @@ Here are test results for max update rate and latency, from tests on 2021 Feb 03
 - a Raspberry Pi 2 Model B Rev 1.1 was attached to the local network via ethernet cable. The Pi was running Signal K server v1.37.6.
 - a CANbus board (Waveshare's *2-Channel Isolated CAN Expansion HAT for Raspberry Pi*) connected to the Pi and provided NMEA 2000 output.
 
+## Method
 By monitoring the NMEA 2000 bus simultaneously with the signal generator using an oscilloscope, the NMEA 2000 packet update rate as well as the latency between the signal change and the corresponding output on the bus could be determined.
+
+## Results
+file:///media/bandb/UBUNTU%2016_0/PNG/SDS00025.png
+
 
 
 
