@@ -82,6 +82,13 @@ Restart` the Signal K server (it doesn't say to do so, but I found changes made 
 
 You should now have a NMEA2000 packet emitted each time the Signal K server receives updated data for the PGN(s) you enabled. If, for example, the ESP sensor is reporting Magnetic Heading every 100 ms then you should see NMEA 2000 packets with PGN 127250 at 10 Hz.
 
+## Updating Firmware
+Once you are happy with the performance of your eCompass, you will probably want to securely mount it in a location that is far from magnetic disturbances. This may not be an easy-to-access location, so if you ever wish to update the firmware remember that the ESP devices can be updated via WiFi in addition to the usual USB cable. The command within *platformio* to do this is:
+```
+pio run --target upload --upload-port <your_device's_IP-address>
+```
+The IP address can be determined from your Signal K server. Assuming you haven't disabled the standard SensESP sensors (one of which is the sensor's IP address), you can use the Signal K Instrument Panel to look at the path `<your_device_name>.ipaddr`
+
 ## Performance Testing
 Since heading information is time-sensitive (e.g. if it is being used to overlay a radar plot on a chart), it is important the the Signal K server receive frequent updates and and process them quickly. Many eCompasses operate at an update rate of 10 Hz or faster. With that in mind, I tested the performance of the Orientation sensor for max update rate and latency before readings appear on the NMEA 2000 bus.
 
