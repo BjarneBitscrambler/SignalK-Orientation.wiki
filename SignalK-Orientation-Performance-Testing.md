@@ -1,4 +1,4 @@
-Here are test results for max update rate and latency, from tests on 2021 Feb 03.
+Here are test results for **Max update rate** and **Latency**, from tests on 2021 Feb 03.
 
 ## Setup
 - Lolin *d1_mini* (ESP8266) board
@@ -14,7 +14,9 @@ Here are test results for max update rate and latency, from tests on 2021 Feb 03
 By monitoring the NMEA 2000 bus simultaneously with the signal generator using an oscilloscope, the NMEA 2000 packet update rate as well as the latency between the signal change and the corresponding output on the bus could be determined.
 
 ## Results
-file:///media/bandb/UBUNTU%2016_0/PNG/SDS00025.png
+The following example 'scope capture illustrates the measurements made:
+![Scope capture](./images/2021-02-03_UpdateRateAndLatency.png?raw=true "Update Rate and Latency measurements")
+
 
 
 
