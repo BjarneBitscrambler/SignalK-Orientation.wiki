@@ -1,4 +1,4 @@
-Here are test results for **Max update rate** and **Latency**, from tests on 2021 Feb 03.
+Here are test results for **Max update rate** and **Latency**, from tests on 2021 Feb 03-04.
 
 ## Setup
 - Lolin *d1_mini* (ESP8266) board
@@ -24,17 +24,24 @@ The green trace is from the signal generator input to the *d1_mini*. Observe how
 
 ### Latency
 Since the signal generator was asynchronous with respect to the timing of the *d1_mini* and the *Signal K server*, it was possible to determine the system latency by observing over an extended period the time lag between the signal transition and the appearance of the changed NMEA 2000 packet. The latency varied between about 29 ms to as long as 50 ms, which is consistent with:
-- **50 ms** the signal changed just after an update from the *d1_mini*. It took 25 ms before the next update, and then about 25 ms for the *Signal K server* to process it and push it onto the bus
-- **29 ms** The signal changed just before an update from the *d1_mini*, which reported the new level. It took another approx 25 ms for *Signal K server* to process it and push it onto the bus.
+- **50 ms**: the signal changed just after an update from the *d1_mini*. It took 25 ms before the next update, and then about 25 ms for the *Signal K server* to process it and push it onto the bus
+- **29 ms**: The signal changed just before an update from the *d1_mini*, which reported the new level. It took another approx 25 ms for *Signal K server* to process it and push it onto the bus.
 
 So one can conclude that the signal path through the router to the Pi,  plus the time to process the data, plus the time to send it to the CAN bus hardware, was about 25 ms in this experiment. It is not known what proportion of this time is attributable to the WiFi router - one could perform an experiment where the *d1_mini* sends directly to the *rPi* acting as an Access Point to determine this.
 
-An upper bound to the latency would then be the *d1_mini* reporting interval (25 ms), plus the transit time through the rest of the chain (25 ms).  If the reporting interval changes, the total latency will increase correspondingly.
+An upper bound to the latency would then be the *d1_mini* reporting interval (25 ms), plus the transit time through the rest of the chain (25 ms), for a total of about 50 ms.  If the reporting interval changes, the total latency will increase correspondingly.
 
 ## Packet Update Rate
 The NMEA 2000 packets were consistently output at the rate sent by the *d1_mini*, i.e. 40 Hz. A small jitter of up to about 5 ms was observed, and attributed to other tasks that the *rPi* was performing. CPU load, using the `top` command was between 32% and 36% during the test. 
 
-The scope was set to capture any intervals between packets longer than 80 ms (recall that the expected interval was 25 ms), and over a duration of xxx minutes there were no such triggers. More results TBD...
+The scope was set to capture any intervals between packets longer than 80 ms (recall that the expected interval was 25 ms), and over a duration of 5 minutes one such trigger event happened, with 92 ms between the NMEA 2000 bus packets. It is not known whether the additional delay was due to the WiFi router or the rPi.
+
+Over a 30 hour period, the Signal K server continued to keep up with the incoming heading updates, with occasional dropouts lasting 40 ms to 120 ms occurring every few minutes on average. 
+
+It seems reasonable to conclude that the orientation sensor can be used to stream compass heading data to a NMEA 2000 bus at rates up to 40 Hz. Most commercial units seem to have a refresh rate of 10 Hz to 20 Hz.
+
+## Multiple Heading Sources
+The above test was modified to add an additional orientation sensor, consisting of an *ESP32-WROVER* board, sending updates to the Signal K server concurrently with the *d1_mini*. It is not a configuration that would likely be used on a vessel, but it was performed to see how the the server would cope with the additional traffic. With both sensors outputting updates at intervals of 25 ms, the NMEA 2000 bus showed 25 packets in 656 ms, or about 1 packet every 25 ms. So it seems that the **maximum update rate** that is **published to the NMEA 2000 bus**, using the hardware and software tested, **is about 40 Hz**.
 
 
 
