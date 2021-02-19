@@ -31,7 +31,7 @@ To ensure a good calibration before saving, keep adding data points via manipula
 Once a good calibration is generated, you may want to save it so it will be automatically loaded each time the microcontroller resets or powers on. Two options are available for permanently saving the magnetic calibration:
 
 ### Via the Sensor's Web Interface
-Access the sensor via WiFi and expand (click on) the entries: **Configure device** -> **sensors** -> **Attitude** or **Heading** -> **Value_settings**. A "*Save Magnetic Cal*" field should appear:
+Access the sensor via WiFi and expand (click on) the entries: **Configure device** -> **sensors** -> **Attitude** or **Heading** -> **settings**. A "*Save Magnetic Cal*" field should appear:
 
 ![Sensor's Web Interface](https://user-images.githubusercontent.com/68290965/104827835-26993900-5817-11eb-93da-cf73175d5352.png "Sensor Web Interface")
 
