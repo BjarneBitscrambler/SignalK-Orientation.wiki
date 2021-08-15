@@ -50,6 +50,47 @@ The example code is appropriate for a **physical button that grounds a GPIO** pi
 
 Bear in mind for good noise immunity and CPU protection of a device to be used in the field, I **recommend putting a few passive components on the switch circuit**.  This is particularly a good idea if the wire length between the CPU and the switch is longer than, say, 10 cm or there's a chance of zapping the switch with static electricity.  There's quite a few configurations commonly used for input protection - for example a series resistor between the switch and the GPIO pin of about 1000 Ohms (the pull-up/pull-down resistance for ESP32 pins is 45 kOhm, so 1 kOhm will overcome that nicely), and then an ESD protection diode rated between 3V3 and 5V0 between the GPIO pin and board ground. An alternative is to use a small-value capacitor instead of the ESD diode - a 100 nF cap should be fine, as the RC time constant together with the 1 kOhm resistor will be plenty short.
 
+## Deviation Corrections
+Once the magnetic calibration is performed, the sensor should output reasonably accurate *Compass Headings*. There will be some residual magnetic environmental distortions, and there likely will be mounting or mechanical offsets as well. Collectively, these **Deviation** errors cause the *Compass Heading* to differ from the actual *Magnetic Heading* of the bow of your vessel.  Correcting the sensor reading for *Deviation* will convert the *Compass Heading* to the *Magnetic Heading* of the vessel.
+
+One way of determining Deviation is to point your vessel at a selection of targets with known bearings (determined for example via a chartplotter and GPS and the local Magnetic Variation). By recording the difference between the eCompass' reported Magnetic Heading, and the actual known Magnetic bearing for a variety of objects throughout a 360-degree span, you will create a Deviation table. A graphical plot of the deviations against the bearings will show either a constant offset, or more likely, a varying error that changes smoothly through the full circle.
+
+If the Deviation can be approximated as a constant offset, then the easiest way to convert the Compass Heading to a Magnetic Heading is by passing the value through the AngleCorrection transform:
+```
+main.cpp [...]
+  sensor_heading
+        // Correct for mounting offsets - Pi/2 rotation in my case.
+        ->connect_to(new AngleCorrection((PI/2.0), 0.0, kConfigPathHeadingOffset))
+        ->connect_to(
+            new SKOutputNumber(kSKPathHeadingCompass, kConfigPathHeading_SKC))
+        //pass to simple deviation transform. Set initial offset to 0.0 radians.
+        ->connect_to( new AngleCorrection( 0.0, 0.0, kConfigPathHeadingDev) )     //<<<< Angle Correction transform
+        ->connect_to(
+            new SKOutputNumber(kSKPathHeadingMagnetic, kConfigPathHeading_SKM));
+``` 
+
+If the Deviation value varies significantly over the circle, then a more accurate way of producing the Magnetic Heading is by using the CurveInterpolator transform:
+```
+main.cpp:[...]
+        //an optional, more complex transform is a CurveInterpolator
+        // CurveInterpolator applies deviation corrections
+        ->connect_to( new CurveInterpolator( NULL,kConfigPathHeadingDev) )
+        // AngleCorrection normalizes to [0..2Pi] range, when CurveInterpolator output < 0 or > 2*Pi
+        ->connect_to(new AngleCorrection(0.0, 0.0, ""))
+        ->connect_to(
+            new SKOutputNumber(kSKPathHeadingMagnetic, kConfigPathHeading_SKM));
+```
+The CurveInterpolator uses pairs of (input,output) values stored in non-volatile memory as a lookup-table to convert incoming values into outgoing values. Linear Interpolation is used for input values that are not explicitly listed in the table. By using a dozen or so value pairs, one can approximate a fairly complex Deviation curve. Entering the (input,output) pairs is easily done using the web-interface to the sensor via the ```kConfigPathHeadingDev``` menu path provided when instantiating the CurveInterpolator. 
+
+Note that the default SensESP CurveInterpolator code only allows for a maximum of about 11 value pairs (due to limits on the length of the JSON object used by the HTTP GET and PUT methods). If this is too low for your purposes, the SensESP code at https://github.com/BjarneBitscrambler/SensESP.git#IncreaseCurveIntPoints modifies the files ```http.cpp```, ```configurable.cpp```, and ```curveinterpolator.cpp``` to allow at least 37 value pairs, which is enough for 10-degree spacing through the full circle.
+
+Manually entering a large set of deviation value pairs can be tedious and error-prone. Instead of using the sensor's web interface, one can export the (input,output) pairs as a ```.CSV``` file (since the deviation plot was likely created in a spreadsheet anyway), then process the ```.CSV``` file using an AWK script to create a command line that uses **curl** to transfer the data directly to the sensor. An example command line is:
+```
+curl -X PUT -H "Content-Type: application/json" -d '{"samples":[{"input":0.0000,"output":0.0873},{"input":0.1745,"output":0.2793},{"input":0.3491,"output":0.4800},{"input":0.5236,"output":0.7330},{"input":0.6981,"output":0.9163}]}' http://192.168.1.10/config/sensors/heading/deviation > result
+```
+where the IP address for this sensor was *192.168.1.10* and the config path was */config/sensors/heading/deviation* (modify as needed). A sample AWK script for performing the conversion is in this repository's ```/examples``` folder.
+
+
 ## Relationship of the Axes and Terminology
 
 **X,Y,Z axes are orthogonal, in a Right-handed coordinate system**. On the *Adafruit FXOS8700/FXAS21002* sensor PCB, the axes are printed on the top-side silkscreen.
