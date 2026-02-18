@@ -82,15 +82,18 @@ main.cpp:[...]
         ->connect_to(
             new SKOutputNumber(kSKPathHeadingMagnetic, kConfigPathHeading_SKM));
 ```
-The CurveInterpolator uses pairs of (input,output) values stored in non-volatile memory as a lookup-table to convert incoming values into outgoing values. Linear Interpolation is used for input values that are not explicitly listed in the table. By using a dozen or so value pairs, one can approximate a fairly complex Deviation curve. Entering the (input,output) pairs is easily done using the web-interface to the sensor via the ```kConfigPathHeadingDev``` menu path provided when instantiating the CurveInterpolator. 
+The CurveInterpolator uses pairs of (input,output) values stored in non-volatile memory as a lookup-table to convert incoming values into outgoing values. Linear Interpolation is used for input values that are not explicitly listed in the table. By using a dozen or so value pairs, one can approximate a fairly complex Deviation curve. Entering the (input,output) pairs is easily done using the web-interface to the sensor via the `kConfigPathDeviation` menu path provided when instantiating the CurveInterpolator.
 
-Note that the default SensESP CurveInterpolator code only allows for a maximum of about 11 value pairs (due to limits on the length of the JSON object used by the HTTP GET and PUT methods). If this is too low for your purposes, the SensESP code at https://github.com/BjarneBitscrambler/SensESP.git#IncreaseCurveIntPoints modifies the files ```http.cpp```, ```configurable.cpp```, and ```curveinterpolator.cpp``` to allow at least 37 value pairs, which is enough for 10-degree spacing through the full circle.
+The web interface looks like this.  To enter new input/output pairs, type them into the editing box and click <Save>.  Use radians for the units, and follow the JSON format: {"input":inputVal,"output":outputVal},...
+![screenshot of web interface for entering Deviation table](url "Web Interface")
+
+Note that the default SensESP CurveInterpolator code only allows for a maximum of about 11 value pairs (due to limits on the length of the JSON object used by the HTTP GET and PUT methods). If this is too low for your purposes, you can edit the SensESP code (I believe the affected files are ```http.cpp```, ```configurable.cpp```, and ```curveinterpolator.cpp``` to allow more pairs.
 
 Manually entering a large set of deviation value pairs can be tedious and error-prone. Instead of using the sensor's web interface, one can export the (input,output) pairs as a ```.CSV``` file (since the deviation plot was likely created in a spreadsheet anyway), then process the ```.CSV``` file using an AWK script to create a command line that uses **curl** to transfer the data directly to the sensor. An example command line is:
 ```
-curl -X PUT -H "Content-Type: application/json" -d '{"samples":[{"input":0.0000,"output":0.0873},{"input":0.1745,"output":0.2793},{"input":0.3491,"output":0.4800},{"input":0.5236,"output":0.7330},{"input":0.6981,"output":0.9163}]}' http://192.168.1.10/config/sensors/heading/deviation > result
+curl -X PUT -H "Content-Type: application/json" -d '{"samples":[{"input":0.0000,"output":0.0873},{"input":0.1745,"output":0.2793},{"input":0.3491,"output":0.4800},{"input":0.5236,"output":0.7330},{"input":0.6981,"output":0.9163}]}' http://192.168.1.10/configuration/sensors/hdg/deviation > result
 ```
-where the IP address for this sensor was *192.168.1.10* and the config path was */config/sensors/heading/deviation* (modify as needed). A sample AWK script for performing the conversion is in this repository's ```/examples``` folder.
+where the IP address for this sensor was *192.168.1.10* and the config path was */configuration/sensors/hdg/deviation* (modify as needed). A sample AWK script for performing the conversion is in this repository's ```/examples``` folder.
 
 
 ## Relationship of the Axes and Terminology
@@ -109,7 +112,7 @@ If the sensor is mounted with the X-axis pointing to the bow of the boat and the
 If the sensor is mounted differently, or you prefer an alternate nomenclature, the `Get___()` methods in `sensor_fusion_class.cpp` can be adjusted.
 
 ## Output to NMEA2000
-Here are some unformatted notes for getting the orientation data output on a NMEA2000 (N2K) network.
+Here are some rough notes for getting the orientation data output on a NMEA2000 (N2K) network.
 ### Signal K Server
 #### Install Plugin signalk-to-nmea2000
 - use menu `Appstore -> Available` and `Appstore -> Installed` to locate and install the plugin. A reboot is needed after installation.
