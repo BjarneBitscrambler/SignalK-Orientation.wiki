@@ -85,7 +85,8 @@ main.cpp:[...]
 The CurveInterpolator uses pairs of (input,output) values stored in non-volatile memory as a lookup-table to convert incoming values into outgoing values. Linear Interpolation is used for input values that are not explicitly listed in the table. By using a dozen or so value pairs, one can approximate a fairly complex Deviation curve. Entering the (input,output) pairs is easily done using the web-interface to the sensor via the `kConfigPathDeviation` menu path provided when instantiating the CurveInterpolator.
 
 The web interface looks like this.  To enter new input/output pairs, type them into the editing box and click <Save>.  Use radians for the units, and follow the JSON format: {"input":inputVal,"output":outputVal},...
-![screenshot of web interface for entering Deviation table](url "Web Interface")
+
+![screenshot of web interface for entering Deviation table](https://github.com/user-attachments/assets/a6a22725-1653-477f-bc82-9bc961a1f81b "Web Interface")
 
 Note that the default SensESP CurveInterpolator code only allows for a maximum of about 11 value pairs (due to limits on the length of the JSON object used by the HTTP GET and PUT methods). If this is too low for your purposes, you can edit the SensESP code (I believe the affected files are ```http.cpp```, ```configurable.cpp```, and ```curveinterpolator.cpp``` to allow more pairs.
 
