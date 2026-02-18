@@ -4,7 +4,7 @@ This guide supplements information available in the [Orientation Sensor-Fusion l
 Below are details specific to using the Orientation library with [Signal K](https://github.com/SignalK) / [SensESP](https://github.com/SignalK/SensESP).
 
 ## Magnetic Calibration
-see also the Orientation Sensor-Fusion Library's [Calibration wiki](https://github.com/BjarneBitscrambler/OrientationSensorFusion-ESP/wiki/Calibration)
+see also the Orientation Sensor-Fusion Library's [Calibration wiki](https://github.com/BjarneBitscrambler/OrientationSensorFusion-ESP/wiki/Calibration) and [Magnetic Calibration wiki](https://github.com/BjarneBitscrambler/OrientationSensorFusion-ESP/wiki/Magnetic-Calibration)
 
 Magnetic Calibration is needed before the sensor's heading is correct. After calibration, one can **expect the magnetic heading to be within 2 degrees or better** of the actual direction that the X-axis of the sensor is pointing.
 
