@@ -8,7 +8,9 @@ see also the Orientation Sensor-Fusion Library's [Calibration wiki](https://gith
 
 Magnetic Calibration is needed before the sensor's heading is correct. After calibration, one can **expect the magnetic heading to be within 2 degrees or better** of the actual direction that the X-axis of the sensor is pointing.
 
-When initially programmed, the sensor has a blank internal calibration table. A background magnetic calibration routing runs during regular operation, calculating the best **hard- and soft-iron corrections** to apply based on recent data samples. Therefore, after initial power-on, move the sensor through a series of rolls, pitches and yaws to cover a wide range of orientations. This will be best done in the same location that the sensor will be used, just prior to permanently mounting it. After enough readings have been collected (takes 30 - 60 seconds when rotating the sensor by hand) then the sensor should be calibrated. The *Fit Error* and *Magnetic Solver* parameters (see below) are useful in deciding if the calibration has been successful. A Magnetic Calibration can be saved using a physical button-press on the ESP32 module (see `/examples/example_main.cpp` for how to enable a physical button input).  Once saved in non-volatile memory, the same magnetic calibration will be loaded at following power-ups. Saving a calibration used to be possible using the ESP32's web interface, but SensESPv3 altered this ability and I haven't figured out how to re-implement it. A calibration will be valid until the sensor's magnetic environment changes.
+When initially programmed, the sensor has a blank internal calibration table. A background magnetic calibration routing runs during regular operation, calculating the best **hard- and soft-iron corrections** to apply based on recent data samples. Therefore, after initial power-on, move the sensor through a series of rolls, pitches and yaws to cover a wide range of orientations. This will be best done in the same location that the sensor will be used, just prior to permanently mounting it. After enough readings have been collected (takes 30 - 60 seconds when rotating the sensor by hand) then the sensor should be calibrated. The *Fit Error* and *Magnetic Solver* parameters (see below) are useful in deciding if the calibration has been successful. 
+
+A Magnetic Calibration can be saved using a physical button-press on the ESP32 module. Once saved in non-volatile memory, the same magnetic calibration will be loaded at following power-ups. Saving a calibration used to be possible using the ESP32's web interface, but SensESPv3 altered this ability and I haven't figured out how to re-implement it. A calibration will be valid until the sensor's magnetic environment changes.
 
 The orientation library provides several output parameters that are useful both when you are performing calibration, and also while
 using the orientation output. To make these parameters available, you need to define the Signal K paths they will output to and
@@ -30,7 +32,7 @@ To ensure a good calibration before saving, keep adding data points via manipula
 ## Saving Magnetic Calibration
 Once a good calibration is generated, you may want to save it so it will be automatically loaded each time the microcontroller resets or powers on. Two options are available for permanently saving the magnetic calibration:
 
-### Via the Sensor's Web Interface
+### Via the Sensor's Web Interface (temporarily unavailable)
 Access the sensor via WiFi and expand (click on) the entries: **Configure device** -> **sensors** -> **Attitude** or **Heading** -> **settings**. A "*Save Magnetic Cal*" field should appear:
 
 ![Sensor's Web Interface](https://user-images.githubusercontent.com/68290965/104827835-26993900-5817-11eb-93da-cf73175d5352.png "Sensor Web Interface")
@@ -40,7 +42,7 @@ Enter the numeral **1** in the field, and click on `Save`.
 If you wish to erase any stored calibration, enter the number **-1** instead, and click `Save`.
 
 ### Via a Physical Button
-If a momentary switch is connected to a GPIO pin of the microcontroller, and the software is set up to monitor the switch, then **pressing the switch will save the magnetic calibration**. See the example `main.cpp` while referring to the following explanation.
+If a momentary switch is connected to a GPIO pin of the microcontroller, and the software is set up to monitor the switch, then **pressing the switch will save the magnetic calibration**. See `/examples/example_main.cpp` for enabling a physical button input, while referring to the following explanation.
 
 A digital input pin is read periodically and, if its state changes, the next consumer (*debounce transform*) is notified. The example sets the switch read interval and debounce period fairly long, as we don't need quick response for this function and this way an accidental quick push on the switch won't cause one to lose an existing calibration. With the example settings, the **switch needs to be held just under 500ms** before it takes action. 
 
